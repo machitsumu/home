@@ -1245,12 +1245,10 @@
             <span class="tag tag-sub">實體課程</span>
           </div>
           <h3>基礎鉤織團體課程 (2)</h3>
-          <p>從環形起針到看懂織圖，解鎖圓形邏輯與針法變化，開啟獨立鉤織的第二階段。</p>
+          <p>目前無最新課程</p>
         </div>
         <div>
-          <div class="price">NT$ 1,500</div>
-          <p class="course-note">每次最多購買 3 人<br>每場上限 6 人<br>人數大於 3 人請聯絡我們</p>
-          <button class="btn-full" onclick="openDetail('class2')">詳細內容及報名</button>
+          <button class="btn-full" type="button" disabled style="opacity:0.65; cursor:not-allowed;">目前無最新課程</button>
         </div>
       </div>
 
@@ -1352,6 +1350,19 @@
         <div>
           <div class="price">NT$ 680 起</div>
           <button class="btn-full" onclick="openDetail('item4')">詳細內容及購買</button>
+        </div>
+      </div>
+
+      <!-- 卡片 5 -->
+      <div class="card" data-difficulty="2">
+        <div>
+          <div class="card-tags"><span class="tag tag-sub">難易度：★★</span><span class="tag tag-main">羊年限定</span></div>
+          <h3>【織造所原創系列】🐑🍎 守歲小羊・蘋安｜羊年限定鉤織材料包</h3>
+          <p>一體成形的迷你小羊，圍上草綠領巾、背著紅蘋果斜背包，把平平安安、守歲迎新的心意織進日常。</p>
+        </div>
+        <div>
+          <div class="price">NT$ <span id="sheep-apple-card-price">399</span></div>
+          <button class="btn-full" onclick="openDetail('item5')">詳細內容及購買</button>
         </div>
       </div>
 
@@ -1689,6 +1700,25 @@
        3. 詳細介紹資料
        ========================================================= */
 
+    /* 守歲小羊・蘋安：台灣時間 2026/12/29 00:00 起由早鳥價切換為定價 */
+    function getSheepAppleKitPrice_() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      const values = {};
+      parts.forEach(part => { if (part.type !== 'literal') values[part.type] = part.value; });
+      const taipeiKey = values.year + values.month + values.day + values.hour + values.minute + values.second;
+      return Number(taipeiKey) < 20261229000000 ? 399 : 499;
+    }
+
+    function updateSheepAppleCardPrice_() {
+      const priceEl = document.getElementById('sheep-apple-card-price');
+      if (priceEl) priceEl.textContent = getSheepAppleKitPrice_().toLocaleString();
+    }
+
     const detailsData = {
 
       'class1': {
@@ -1697,9 +1727,9 @@
         tag: '鉤織課程',
 
         sessions: [
-          "11/14（六）13:00-16:00 北港 玉津咖啡",
-          "11/18（三）18:00-21:00 嘉義 好好生活",
-          "11/28（六）13:00–16:00 嘉義 好好生活"
+          "2027.01.09（六）斗六 霍姆斯庫咖啡館",
+          "2027.01.10（日）嘉義 好好生活",
+          "2027.01.17（日）新營"
         ],
 
         body: `
@@ -1765,10 +1795,8 @@
         price: 1500,
         tag: '鉤織課程',
 
-        sessions: [
-          "11/7（六）13:00-16:00 嘉義 好好生活",
-          "12/12（六）13:00-16:00 嘉義 好好生活"
-        ],
+        sessions: [],
+        inquiryOnly: true,
 
         body: `
           <img
@@ -2168,6 +2196,31 @@
         `
       },
 
+      'item5': {
+        title: '【織造所原創系列】🐑🍎 守歲小羊・蘋安｜羊年限定鉤織材料包',
+        price: 399,
+        tag: '鉤織材料包',
+        body: `
+          <p style="line-height:1.8; margin:0 0 1rem;">
+            歲末年初，總想為在意的人、也想為自己送上新年的祝願。這隻高約 10 cm 的迷你小羊，就像用鉤針把「平平安安、守歲迎新」的心意織進日常裡，不管是擺在書桌、掛在包包，或送給準備迎接新年的親友，都是一份剛剛好的祝福。
+          </p>
+          <p><strong>【材料包內容】</strong></p>
+          <ul>
+            <li>EXCEL 台製線材</li><li>棉花</li><li>記號扣</li><li>縫針</li>
+            <li>織圖＋說明小卡</li>
+            <li>專屬線上邏輯輔導 30 分鐘 (加官方line預約)</li>
+          </ul>
+          <div style="margin-top:1.3rem;">
+            <p><strong>【款式亮點與特色】</strong></p>
+            <ul>
+              <li>織造所獨家設計款：採用一體成形的結構，降低難度、提高新手完成率。</li>
+              <li>迷你造型可愛又吸睛：高約 10 cm，圍上草綠領巾、背著紅蘋果斜背包，不管是擺在書桌、掛在包包，或送給準備迎接新年的親友，都是一份剛剛好的祝福。</li>
+              <li>手作也能作公益：提撥實際售價 5% 捐助「教育部學校教育儲蓄戶」，專款用於弱勢學童的就學與生活補助，讓這份手心的溫暖陪孩子安心長大。</li>
+            </ul>
+          </div>
+        `
+      },
+
       'item4': {
         title: '【織造所原創系列】法式網格手機袋',
         price: 680,
@@ -2253,22 +2306,24 @@
     }
 
     function getSessionCutoffInfo_(sessionText) {
-      const match = String(sessionText || '').match(/(\d{1,2})\/(\d{1,2})/);
+      const match = String(sessionText || '').match(/(?:(\d{4})[.\/-])?(\d{1,2})[.\/-](\d{1,2})/);
       if (!match) return { validDate: false, closed: false };
 
-      const month = Number(match[1]);
-      const day = Number(match[2]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
       const today = getTaipeiDateParts_();
-      const classDate = new Date(Date.UTC(today.year, month - 1, day));
+      let classYear = match[1] ? Number(match[1]) : today.year;
+      if (!match[1] && month < today.month - 6) classYear += 1;
+      const classDate = new Date(Date.UTC(classYear, month - 1, day));
       if (
-        classDate.getUTCFullYear() !== today.year ||
+        classDate.getUTCFullYear() !== classYear ||
         classDate.getUTCMonth() !== month - 1 ||
         classDate.getUTCDate() !== day
       ) {
         return { validDate: false, closed: false };
       }
 
-      const cutoffDate = new Date(Date.UTC(today.year, month - 1, day - 7));
+      const cutoffDate = new Date(Date.UTC(classYear, month - 1, day - 7));
       const cutoffKey = [
         cutoffDate.getUTCFullYear(),
         String(cutoffDate.getUTCMonth() + 1).padStart(2, '0'),
@@ -2939,6 +2994,32 @@
       }
 
 
+      /* =====================================================
+         守歲小羊・蘋安 購買項目
+         ===================================================== */
+      if (key === 'item5') {
+        const kitPrice = getSheepAppleKitPrice_();
+        selectsHtml += `
+          <div style="margin-top:1.4rem; padding-top:1.2rem; border-top:1px solid var(--border-color);">
+            <p style="font-weight:600; margin-bottom:0.6rem;">【購買項目】*</p>
+            <div style="display:flex; flex-direction:column; gap:0.7rem; line-height:1.8; font-size:0.92rem;">
+              <label>
+                <input type="checkbox" name="sheep-apple-option" value="材料包" data-price="${kitPrice}">
+                材料包 $<span id="sheep-apple-kit-price">${kitPrice}</span>
+                <span style="font-size:0.82rem; color:var(--text-muted);">（早鳥價至 2026/12/28 23:59）</span>
+              </label>
+              <label><input type="checkbox" name="sheep-apple-option" value="日本廣島紅柄鉤針 1.8mm" data-price="280"> 日本廣島紅柄鉤針 1.8mm $280</label>
+              <label><input type="checkbox" name="sheep-apple-option" value="日本廣島紅柄鉤針 2.0mm" data-price="280"> 日本廣島紅柄鉤針 2.0mm $280</label>
+            </div>
+          </div>
+        `;
+        actionBtnHtml = `
+          <button class="btn-primary" style="width:auto; padding:0.7rem 1.8rem;" onclick="addDetailToCart('${data.title}', 0)">
+            加入購物車 / 購買
+          </button>
+        `;
+      }
+
       /* ---------- 場次規劃中 ---------- */
 
       if (isPlanningOnly) {
@@ -3351,6 +3432,24 @@
         updateMeshPrice();
       }
 
+
+      if (key === 'item5') {
+        const updateSheepApplePrice = () => {
+          const currentKitPrice = getSheepAppleKitPrice_();
+          const kitOption = document.querySelector('input[name="sheep-apple-option"][value="材料包"]');
+          const kitPriceLabel = document.getElementById('sheep-apple-kit-price');
+          const priceDisplay = document.getElementById('modal-price-display');
+          if (kitOption) kitOption.dataset.price = String(currentKitPrice);
+          if (kitPriceLabel) kitPriceLabel.textContent = currentKitPrice.toLocaleString();
+          const total = Array.from(document.querySelectorAll('input[name="sheep-apple-option"]:checked'))
+            .reduce((sum, option) => sum + Number(option.dataset.price || 0), 0);
+          if (priceDisplay) priceDisplay.textContent = total.toLocaleString();
+        };
+        document.querySelectorAll('input[name="sheep-apple-option"]').forEach(input => {
+          input.addEventListener('change', updateSheepApplePrice);
+        });
+        updateSheepApplePrice();
+      }
 
       if (
         document.activeElement &&
@@ -4143,6 +4242,24 @@
         if (finishedSelected && finishedColorInput && finishedColorInput.value.trim()) detailsText.push('成品包配色：' + finishedColorInput.value.trim());
       }
 
+
+      /* =====================================================
+         守歲小羊・蘋安 購買明細
+         ===================================================== */
+      if (title.includes('守歲小羊・蘋安')) {
+        const selectedOptions = document.querySelectorAll('input[name="sheep-apple-option"]:checked');
+        const kitSelected = Array.from(selectedOptions).some(option => option.value === '材料包');
+        if (!kitSelected) {
+          alert('請至少選擇材料包；鉤針為選購加購項目。');
+          return;
+        }
+        finalPrice = 0;
+        selectedOptions.forEach(option => {
+          const optionPrice = Number(option.dataset.price || 0);
+          detailsText.push(`${option.value} ${optionPrice.toLocaleString()}`);
+          finalPrice += optionPrice;
+        });
+      }
 
       /* =====================================================
          共用：場次
@@ -5381,6 +5498,11 @@ function submitOrderToLine() {
     }
 
     updateCartUI();
+    updateSheepAppleCardPrice_();
+    const sheepApplePriceSwitchDelay = Date.UTC(2026, 11, 28, 16, 0, 1) - Date.now();
+    if (sheepApplePriceSwitchDelay > 0) {
+      setTimeout(updateSheepAppleCardPrice_, sheepApplePriceSwitchDelay);
+    }
 
   </script>
 
