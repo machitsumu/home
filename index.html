@@ -4673,6 +4673,19 @@
     }
 
     function calculateShippingFee(subtotal) {
+      // 守歲小羊・蘋安為免運商品：單買或與其他商品合併訂購，整筆訂單皆免運。
+      const hasSheepAppleItem = cart.some(function(item) {
+        return !!(
+          item &&
+          item.name &&
+          item.name.includes('守歲小羊・蘋安')
+        );
+      });
+
+      if (hasSheepAppleItem) {
+        return 0;
+      }
+
       const hasFreightItems = cart.some(function(item) {
         return isFreightChargeItem(item);
       });
