@@ -4555,23 +4555,23 @@
       );
     }
 
-    // 只有「基礎鉤織團體課程 (1)/(2)」屬於不需寄送的實體團體課程。
-    // Macramé 網格手提包雖然是實體課程，仍依目前訂單規則列為需寄送品項。
+    // 所有實體團體課程均不需寄送：基礎鉤織 (1)/(2) 與 Macramé 網格手提包。
     function isNonShippingGroupClassItem(item) {
       return !!(
         item &&
         item.name &&
         (
           item.name.includes('基礎鉤織團體課程 (1)') ||
-          item.name.includes('基礎鉤織團體課程 (2)')
+          item.name.includes('基礎鉤織團體課程 (2)') ||
+          item.name.includes('Macramé 網格手提包')
         )
       );
     }
 
     // 需要填寫 7-11 收貨門市的品項：
-    // - 基礎鉤織團體課程 (1)/(2)：不需要寄送
+    // - 實體團體課程：不需要寄送
     // - 線上基礎課程：需要收貨門市，材料包價格已含運
-    // - Macramé 網格手提包、原創材料包／成品／配件：需要寄送
+    // - 原創材料包／成品／配件：需要寄送
     function isShippableItem(item) {
       return !!(
         item &&
