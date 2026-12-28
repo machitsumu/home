@@ -1216,6 +1216,7 @@
       <button class="tab-btn active" onclick="filterClasses('all', this)">全部課程</button>
       <button class="tab-btn" onclick="filterClasses('offline', this)">實體課程</button>
       <button class="tab-btn" onclick="filterClasses('online', this)">線上課程</button>
+      <button class="tab-btn" onclick="filterClasses('macrame', this)">繩編課程</button>
     </div>
 
     <div class="grid">
@@ -1269,23 +1270,6 @@
         </div>
       </div>
 
-      <!-- 繩編課程 -->
-      <div class="card" data-craft="macrame" data-type="offline">
-        <div>
-          <div class="card-tags">
-            <span class="tag tag-main">繩編課程</span>
-            <span class="tag tag-sub">實體課程</span>
-          </div>
-          <h3>Macramé 網格手提包</h3>
-          <p>從最基礎的張力控制與繩結邏輯出發，帶著你手把手編出一咖輕巧俐落、日系感十足的網格手提包。</p>
-        </div>
-        <div>
-          <div class="price">NT$ 1,600</div>
-          <p class="course-note">每次最多購買 3 人<br>每場上限 8 人<br>人數大於 3 人請聯絡我們</p>
-          <button class="btn-full" onclick="openDetail('macrame1')">詳細內容及報名</button>
-        </div>
-      </div>
-
       <!-- 一對一精修專班 -->
       <div class="card" data-craft="crochet" data-type="offline">
         <div>
@@ -1314,6 +1298,23 @@
         <div>
           <div class="price">NT$ 990 起</div>
           <button class="btn-full" onclick="openDetail('class4')">詳細內容及報名</button>
+        </div>
+      </div>
+
+      <!-- 繩編課程 -->
+      <div class="card" data-craft="macrame" data-type="offline">
+        <div>
+          <div class="card-tags">
+            <span class="tag tag-main">繩編課程</span>
+            <span class="tag tag-sub">實體課程</span>
+          </div>
+          <h3>Macramé 網格手提包</h3>
+          <p>從最基礎的張力控制與繩結邏輯出發，帶著你手把手編出一咖輕巧俐落、日系感十足的網格手提包。</p>
+        </div>
+        <div>
+          <div class="price">NT$ 1,600</div>
+          <p class="course-note">每次最多購買 3 人<br>每場上限 8 人<br>人數大於 3 人請聯絡我們</p>
+          <button class="btn-full" onclick="openDetail('macrame1')">詳細內容及報名</button>
         </div>
       </div>
 
@@ -1671,6 +1672,13 @@
         } else if (
           category === 'crochet' &&
           craft === 'crochet'
+        ) {
+
+          card.classList.remove('hide');
+
+        } else if (
+          category === 'macrame' &&
+          craft === 'macrame'
         ) {
 
           card.classList.remove('hide');
