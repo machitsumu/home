@@ -4711,6 +4711,1782 @@
 
       if (details.groupDiscount > 0) {
         notes.push('符合團報優惠折 NT
+    }
+
+    function updateCheckoutSummary() {
+      const subtotal = cart.reduce(function(sum, item) {
+        return sum + (item.price * item.qty);
+      }, 0);
+
+      const shippingFee = calculateShippingFee(subtotal);
+      const discount = calculateCourseDiscount();
+      const total = subtotal + shippingFee - discount;
+
+      const bankTotal = document.getElementById('bank-total');
+      if (bankTotal) bankTotal.innerText = total.toLocaleString();
+
+      const row = document.getElementById('bank-discount-row');
+      const line = document.getElementById('bank-discount-line');
+      const note = document.getElementById('bank-discount-note');
+
+      if (row && line && note) {
+        if (discount > 0) {
+          row.style.display = 'block';
+          line.textContent = '- NT$ ' + discount.toLocaleString();
+          note.textContent = getDiscountNote();
+        } else {
+          row.style.display = 'none';
+          line.textContent = '';
+          note.textContent = '';
+        }
+      }
+    }
+
+    function calculateShippingFee(subtotal) {
+      // 守歲小羊・蘋安為免運商品：單買或與其他商品合併訂購，整筆訂單皆免運。
+      const hasSheepAppleItem = cart.some(function(item) {
+        return !!(
+          item &&
+          item.name &&
+          item.name.includes('守歲小羊・蘋安')
+        );
+      });
+
+      if (hasSheepAppleItem) {
+        return 0;
+      }
+
+      const hasFreightItems = cart.some(function(item) {
+        return isFreightChargeItem(item);
+      });
+
+      // 實體團體課程不需寄送，不收運費。
+      // 線上基礎課程需要寄送材料包，但課程價格已含運，因此不再加收運費。
+      // 原創材料包／成品／配件等需實際寄送的品項：
+      // 商品小計滿 NT$1,800 免運；未滿 NT$1,800 收 NT$60。
+      if (!hasFreightItems) {
+        return 0;
+      }
+
+      return Number(subtotal) >= 1800 ? 0 : 60;
+    }
+
+    function getShippingDisplayText(shippingFee) {
+      if (!cartRequiresShipping()) {
+        return '免寄送';
+      }
+
+      const hasFreightItems = cart.some(function(item) {
+        return isFreightChargeItem(item);
+      });
+
+      if (!hasFreightItems) {
+        return '已含運';
+      }
+
+      return shippingFee > 0
+        ? 'NT$ ' + Number(shippingFee).toLocaleString()
+        : '免運';
+    }
+
+    function openBankModal() {
+
+      if (cart.length === 0) {
+
+        alert(
+          '購物車是空的！'
+        );
+
+        return;
+      }
+
+
+      const subtotal =
+        cart.reduce(
+          (sum, item) =>
+            sum + (item.price * item.qty),
+          0
+        );
+
+
+      const shippingFee =
+        calculateShippingFee(subtotal);
+
+
+      document.getElementById(
+        'bank-total'
+      ).innerText =
+        (
+          subtotal +
+          shippingFee -
+          calculateCourseDiscount()
+        );
+
+
+      updateShippingFieldVisibility();
+      updateCheckoutSummary();
+
+      closeCart();
+
+
+      const bankModalContent =
+        document.querySelector(
+          '#bank-modal .modal-content'
+        );
+
+      if (bankModalContent) {
+        bankModalContent.scrollTop = 0;
+      }
+
+      document.getElementById(
+        'bank-modal'
+      ).style.display =
+        'flex';
+
+      document.body.classList.add('modal-open');
+    }
+
+
+    function closeBankModal() {
+
+      const modalContent =
+        document.querySelector(
+          '#bank-modal .modal-content'
+        );
+
+      if (
+        modalContent &&
+        bankModalDefaultHTML
+      ) {
+        modalContent.innerHTML =
+          bankModalDefaultHTML;
+      }
+
+      document.getElementById(
+        'bank-modal'
+      ).style.display =
+        'none';
+
+      document.body.classList.remove('modal-open');
+
+      updateShippingFieldVisibility();
+
+      const totalEl =
+        document.getElementById(
+          'bank-total'
+        );
+
+      if (totalEl) {
+        const subtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        totalEl.innerText =
+          (
+            subtotal +
+            calculateShippingFee(subtotal) -
+            calculateCourseDiscount()
+          ).toLocaleString();
+      }
+    }
+
+
+    /* =========================================================
+       8. 建立訂單文字
+       ========================================================= */
+
+    function buildOrderText(
+      orderNo,
+      name,
+      email,
+      phone,
+      storeName,
+      subtotal,
+      shippingFee,
+      total,
+      discount
+    ) {
+
+      const itemList =
+        cart
+          .map(
+            item =>
+              `${item.name} x${item.qty}`
+          )
+          .join('\n');
+
+
+      return [
+        '【織造所｜訂單成立通知】',
+        `訂單編號：${orderNo}`,
+        '------------------------',
+        `訂購姓名：${name}`,
+        `Email：${email}`,
+        `聯絡電話：${phone}`,
+        ...(storeName ? [`7-11 收貨門市：${storeName}`] : []),
+        '------------------------',
+        '【訂購項目】',
+        itemList,
+        '------------------------',
+        `商品小計：NT$ ${subtotal.toLocaleString()}`,
+        `運費：${getShippingDisplayText(shippingFee)}`,
+        ...(discount > 0 ? [`優惠：- NT$ ${discount.toLocaleString()}（${getDiscountNote()}）`] : []),
+        `應付金額：NT$ ${total.toLocaleString()}`,
+        '------------------------',
+        '【匯款帳號資訊】',
+        '銀行代碼：807 (永豐銀行)',
+        '轉帳帳號：10101800006824',
+        '------------------------',
+        '完成轉帳後，請於官方 LINE 回覆：',
+        `① 訂單編號：${orderNo}`,
+        '② 匯款帳號末 5 碼',
+        '',
+        '謝謝您的訂購！'
+      ].join('\n');
+    }
+
+
+    /* =========================================================
+   9. 真正送出訂單到 Google Apps Script (已修正成功/失敗流程)
+   ========================================================= */
+
+function submitOrderToLine() {
+  /* ---------- 防止重複送單 ---------- */
+  if (isSubmittingOrder) {
+    return;
+  }
+
+  /* ---------- 檢查購物車 ---------- */
+  if (!cart.length) {
+    alert('購物車是空的！');
+    return;
+  }
+
+  /* ---------- 結帳前再次檢查團體課程場次截止日期 ---------- */
+  const expiredClassItem = cart.find(item =>
+    isGroupClassItem(item) && item.session && isSessionRegistrationClosed_(item.session)
+  );
+  if (expiredClassItem) {
+    alert(REGISTRATION_CLOSED_MESSAGE + '。請從購物車移除已截止場次後再送出訂單。');
+    return;
+  }
+
+  /* ---------- 線上基礎課程：結帳前再次驗證限購與觀看帳號 ---------- */
+  const onlineCourseItems = cart.filter(item => isOnlineCourseItem(item));
+  const onlineCourseQty = onlineCourseItems.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+  if (onlineCourseQty > 1) {
+    alert('線上基礎課程每筆訂單限購 1 份。請返回購物車調整數量。');
+    return;
+  }
+
+  if (onlineCourseItems.length > 0) {
+    const accessEmail = String(onlineCourseItems[0].driveEmail || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(accessEmail)) {
+      alert('線上基礎課程需填寫有效的 Email 地址才能開通影片觀看權限。請移除課程後重新選購並填寫 Email。');
+      return;
+    }
+  }
+
+  /* ---------- 取得表單資料 ---------- */
+  const name = document.getElementById('buyer-name').value.trim();
+  const email = document.getElementById('buyer-email').value.trim();
+  const phone = document.getElementById('buyer-phone').value.trim();
+  const storeName = document.getElementById('store-name').value.trim();
+
+  /* ---------- 基本驗證 ---------- */
+  if (!name) {
+    alert('請填寫訂購人姓名！');
+    document.getElementById('buyer-name').focus();
+    return;
+  }
+
+  if (!email) {
+    alert('請填寫 Email！');
+    document.getElementById('buyer-email').focus();
+    return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email)) {
+    alert('請確認 Email 格式是否正確！');
+    document.getElementById('buyer-email').focus();
+    return;
+  }
+
+  if (!phone) {
+    alert('請填寫聯絡電話！');
+    document.getElementById('buyer-phone').focus();
+    return;
+  }
+
+  if (cartRequiresShipping() && !storeName) {
+    alert('請填寫 7-11 收貨門市！');
+    document.getElementById('store-name').focus();
+    return;
+  }
+
+  /* ---------- 計算金額 ---------- */
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shippingFee = calculateShippingFee(subtotal);
+  const discount = calculateCourseDiscount();
+  const total = subtotal + shippingFee - discount;
+
+  /* ---------- 建立 itemsText ---------- */
+  const itemsText = cart.map(item => `${item.name} x${item.qty}`).join('\n');
+
+  /* ---------- 完整 orderData ---------- */
+  const orderData = {
+    name: name,
+    email: email,
+    phone: phone,
+    itemsText: itemsText,
+    subtotal: subtotal,
+    shipping: shippingFee,
+    discount: discount,
+    total: total,
+    store: storeName,
+    driveEmail: Array.from(
+      new Set(
+        cart
+          .map(function(item) {
+            return item.driveEmail || '';
+          })
+          .filter(function(value) {
+            return value.trim();
+          })
+      )
+    ).join(', ')
+  };
+
+  /* =====================================================
+     開始送單
+     ===================================================== */
+  isSubmittingOrder = true;
+
+  const submitButton = document.getElementById('submit-order-btn');
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.innerText = '訂單送出中，請稍候…';
+  }
+
+  /* ---------- 寫入隱藏表單 ---------- */
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = ORDER_API_URL;
+  form.target = 'order-submit-iframe';
+  form.style.display = 'none';
+
+  const hiddenInput = document.createElement('input');
+  hiddenInput.type = 'hidden';
+  hiddenInput.name = 'orderData';
+  hiddenInput.value = JSON.stringify(orderData);
+
+  form.appendChild(hiddenInput);
+  document.body.appendChild(form);
+
+  /* 送出 POST */
+  form.submit();
+
+  /* 逾時機制：90 秒仍未收到後端回覆才提示需人工確認。
+     不再把 iframe 的 onload 當成成功，避免訂單尚未真正寫入就誤判。 */
+  setTimeout(() => {
+    if (isSubmittingOrder) {
+      isSubmittingOrder = false;
+      const btn = document.getElementById('submit-order-btn');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '成立訂單';
+      }
+      alert('目前尚未收到訂單系統的確認結果。\n\n請先不要重複送出或付款；如果 Google 試算表已出現訂單，代表訂單已成立，請再透過 LINE 聯絡我們確認。');
+    }
+  }, 90000);
+
+  /* 移除 DOM 中的臨時表單 */
+  setTimeout(() => {
+    if (form.parentNode) {
+      form.parentNode.removeChild(form);
+    }
+  }, 1000);
+}
+
+
+    /* =========================================================
+       10. 接收 Google Apps Script 回傳
+       ========================================================= */
+
+    window.addEventListener(
+      'message',
+      function(event) {
+
+        /*
+         * Google Apps Script Web App 可能經過多層 sandbox iframe，
+         * 因此 event.source / event.origin 不一定會等於外層 iframe。
+         * 這裡不再用來源條件把合法回傳擋掉，改以「訊息內容」驗證。
+         */
+        if (!isSubmittingOrder) {
+          return;
+        }
+
+        let data = event.data;
+
+        /* 回傳可能是物件，也可能是 JSON 字串。 */
+        if (typeof data === 'string') {
+          try {
+            data = JSON.parse(data);
+          } catch (e) {
+            return;
+          }
+        }
+
+        if (!data || typeof data !== 'object') {
+          return;
+        }
+
+        /*
+         * 相容兩種可能的 Apps Script 回傳格式：
+         * 1. { type: 'MAKE_IN_TOWN_ORDER_RESULT', payload: {...} }
+         * 2. 直接回傳 { ok: true, orderNo: '...' } / { success: true, ... }
+         */
+        const isTypedOrderResult =
+          data.type === 'MAKE_IN_TOWN_ORDER_RESULT';
+
+        const isDirectOrderResult =
+          !!(
+            data.orderNo ||
+            data.orderId ||
+            data.success === true ||
+            data.success === 'true' ||
+            data.ok === true ||
+            data.ok === 'true' ||
+            data.status === 'success'
+          );
+
+        if (!isTypedOrderResult && !isDirectOrderResult) {
+          return;
+        }
+
+        let result =
+          isTypedOrderResult
+            ? (data.payload !== undefined
+                ? data.payload
+                : (data.result !== undefined ? data.result : data))
+            : data;
+
+        if (typeof result === 'string') {
+          try {
+            result = JSON.parse(result);
+          } catch (e) {
+            /* result 不是 JSON 時保留原值，下面會安全判斷。 */
+          }
+        }
+
+        if (!result || typeof result !== 'object') {
+          return;
+        }
+
+        /* ---------- 正規化後端回傳 ---------- */
+        const orderNo =
+          result.orderNo || result.orderId || '';
+
+        const explicitSuccess =
+          (
+            result.ok === true ||
+            result.ok === 'true' ||
+            result.success === true ||
+            result.success === 'true' ||
+            result.status === 'success'
+          );
+
+        /*
+         * 重要：只要後端帶回訂單編號，就視為訂單成立。
+         * Email 是否寄送成功不應影響前端訂單成立狀態。
+         */
+        const orderSucceeded = explicitSuccess || !!orderNo;
+
+        if (!orderSucceeded) {
+          isSubmittingOrder = false;
+
+          const submitButton =
+            document.getElementById('submit-order-btn');
+
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.innerText = '成立訂單';
+          }
+
+          alert(
+            '訂單送出失敗。\n\n' +
+            (
+              result.message
+                ? result.message
+                : '請稍後再試。'
+            ) +
+            '\n\n購物車內容會保留，請不要重複付款。'
+          );
+
+          return;
+        }
+
+        /* ---------- 解除送出鎖定 ---------- */
+        isSubmittingOrder = false;
+
+        const submitButton =
+          document.getElementById('submit-order-btn');
+
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.innerText = '成立訂單';
+        }
+
+        /* =====================================================
+           後端成功（試算表已成立訂單）
+           ===================================================== */
+
+        const confirmedOrderNo = orderNo || '訂單已建立';
+
+        const orderDate =
+          (result && result.orderDate) ||
+          '';
+
+        const name =
+          document.getElementById('buyer-name').value.trim();
+
+        const email =
+          document.getElementById('buyer-email').value.trim();
+
+        const phone =
+          document.getElementById('buyer-phone').value.trim();
+
+        const storeName =
+          document.getElementById('store-name').value.trim();
+
+        const subtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        const shippingFee =
+          calculateShippingFee(subtotal);
+
+        const discount =
+          calculateCourseDiscount();
+
+        const total =
+          subtotal + shippingFee - discount;
+
+        const orderText =
+          buildOrderText(
+            confirmedOrderNo,
+            name,
+            email,
+            phone,
+            storeName,
+            subtotal,
+            shippingFee,
+            total,
+            discount
+          );
+
+        /* ---------- 嘗試複製訂單明細 ---------- */
+        if (
+          navigator.clipboard &&
+          navigator.clipboard.writeText
+        ) {
+          navigator.clipboard
+            .writeText(orderText)
+            .catch(() => {
+              /* 複製失敗不影響訂單 */
+            });
+        }
+
+        /* ---------- 清空購物車 ---------- */
+        cart = [];
+        updateCartUI();
+
+        /* ---------- 清除訂購資料 ---------- */
+        document.getElementById('buyer-name').value = '';
+        document.getElementById('buyer-email').value = '';
+        document.getElementById('buyer-phone').value = '';
+        document.getElementById('store-name').value = '';
+
+        /* ---------- 顯示訂單成功畫面 ---------- */
+        const modalContent =
+          document.querySelector('#bank-modal .modal-content');
+
+        if (modalContent) {
+          modalContent.innerHTML = `
+            <div style="text-align:center; padding:1.2rem 0 0.5rem;">
+              <h3 style="font-family:'Noto Serif TC', serif; color:var(--text-main); margin-bottom:1.2rem;">
+                訂單已成功送出
+              </h3>
+
+              <p style="font-size:0.95rem; color:var(--text-main); line-height:1.9; margin-bottom:0.8rem;">
+                ${result.emailSent === true
+                  ? '訂單確認信已送出！若 5 分鐘內未收到，請至「垃圾郵件」匣查看。'
+                  : '訂單已成立，但確認信目前未能成功送出。請先檢查垃圾郵件匣；若仍未收到，請透過 LINE 聯絡我們。'}
+                <br>請保存您的訂單編號：<strong>${escapeHtml_(confirmedOrderNo)}</strong>。
+              </p>
+              ${result.duplicatePurchase === true ? `
+                <p style="font-size:0.9rem; color:#9A5A32; line-height:1.9; margin-bottom:0.8rem;">
+                  提醒：這個線上課程觀看 Email 曾出現在既有訂單中。此次訂單仍已成立；若是重複購買或需要確認觀看權限，請先聯絡織造所。
+                </p>
+              ` : ''}
+
+              <p style="font-size:0.9rem; color:#827266; line-height:1.9; margin-bottom:1.4rem;">
+                完成付款後，請至官方 LINE 回覆訂單編號與匯款帳號末 5 碼，以便對帳。
+              </p>
+
+              <a href="${STORE_LINE_URL}" target="_blank" rel="noopener noreferrer" class="checkout-btn" style="display:inline-block; text-decoration:none;">
+                前往 LINE 官方帳號
+              </a>
+            </div>
+          `;
+        }
+
+        document.getElementById('bank-modal').style.display = 'flex';
+      }
+    );
+
+
+    /* =========================================================
+       訂單回傳資料安全處理
+       ========================================================= */
+
+    function escapeHtml_(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+
+    /* =========================================================
+       11. 更新購物車 UI
+       ========================================================= */
+
+    function updateCartUI() {
+
+      const cartCount =
+        document.getElementById(
+          'cart-count'
+        );
+
+      const cartItems =
+        document.getElementById(
+          'cart-items'
+        );
+
+      const cartTotal =
+        document.getElementById(
+          'cart-total'
+        );
+
+
+      cartCount.innerText =
+        cart.reduce(
+          (sum, item) =>
+            sum + item.qty,
+          0
+        );
+
+
+      cartItems.innerHTML = '';
+
+
+      let total = 0;
+
+
+      if (cart.length === 0) {
+
+        cartItems.innerHTML =
+          '<p style="color:#827266; opacity:0.7; text-align:center; padding:1rem 0;">購物車目前是空的</p>';
+
+      } else {
+
+        cart.forEach(
+          (item, index) => {
+
+            total +=
+              item.price * item.qty;
+
+
+            cartItems.innerHTML += `
+              <div
+                class="cart-item"
+                style="display:flex; justify-content:space-between; align-items:center; padding:0.8rem 0; border-bottom:1px dashed var(--border-color);"
+              >
+
+                <div
+                  style="flex:1; padding-right:0.8rem;"
+                >
+
+                  <div
+                    style="font-weight:600; font-size:0.92rem; color:var(--text-main);"
+                  >
+                    ${item.name}
+                  </div>
+
+                  <div
+                    style="font-size:0.85rem; color:var(--accent); margin-top:0.2rem;"
+                  >
+                    NT$ ${(
+                      item.price *
+                      item.qty
+                    ).toLocaleString()}
+                  </div>
+
+                </div>
+
+                <div
+                  style="display:flex; align-items:center; gap:6px;"
+                >
+
+                  <button
+                    onclick="changeQty(${index}, -1)"
+                    style="width:26px; height:26px; border-radius:4px; border:2px solid var(--border-color); background:#FAF7F2; cursor:pointer; font-weight:bold; color:var(--text-main);"
+                  >
+                    -
+                  </button>
+
+                  <span
+                    style="font-size:0.9rem; font-weight:600; min-width:20px; text-align:center;"
+                  >
+                    ${item.qty}
+                  </span>
+
+                  <button
+                    onclick="changeQty(${index}, 1)"
+                    style="width:26px; height:26px; border-radius:4px; border:2px solid var(--border-color); background:#FAF7F2; cursor:pointer; font-weight:bold; color:var(--text-main);"
+                  >
+                    +
+                  </button>
+
+                  <button
+                    onclick="removeFromCart(${index})"
+                    style="background:none; border:none; color:#827266; cursor:pointer; font-size:1.1rem; margin-left:6px; padding:0 4px;"
+                    title="刪除"
+                  >
+                    ✕
+                  </button>
+
+                </div>
+
+              </div>
+            `;
+          }
+        );
+      }
+
+
+      cartTotal.innerText =
+        total.toLocaleString();
+
+      const bankTotalEl =
+        document.getElementById(
+          'bank-total'
+        );
+
+      if (bankTotalEl) {
+        const bankSubtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        bankTotalEl.innerText =
+          (
+            bankSubtotal +
+            calculateShippingFee(bankSubtotal) -
+            calculateCourseDiscount()
+          ).toLocaleString();
+      }
+
+      updateShippingFieldVisibility();
+      updateCheckoutSummary();
+
+      localStorage.setItem(
+        'kit_cart',
+        JSON.stringify(cart)
+      );
+    }
+
+
+    /* =========================================================
+       12. 購物車數量
+       ========================================================= */
+
+    function changeQty(index, delta) {
+
+      if (cart[index]) {
+
+        if (
+          delta > 0 &&
+          isOnlineCourseItem(cart[index]) &&
+          cart[index].qty >= 1
+        ) {
+          alert('線上基礎課程每筆訂單限購 1 份。');
+          return;
+        }
+
+        if (
+          delta > 0 &&
+          isGroupClassItem(cart[index]) &&
+          cart[index].qty >= 3
+        ) {
+          alert('此場次每次最多購買 3 人；人數大於 3 人請聯絡我們。');
+          return;
+        }
+
+        cart[index].qty += delta;
+
+        if (cart[index].qty <= 0) {
+          cart.splice(index, 1);
+        }
+
+        updateCartUI();
+        updateShippingFieldVisibility();
+      }
+    }
+
+
+    function removeFromCart(index) {
+
+      if (cart[index]) {
+
+        cart.splice(index, 1);
+
+        updateCartUI();
+        updateShippingFieldVisibility();
+      }
+    }
+
+
+    /* =========================================================
+       13. 初始化
+       ========================================================= */
+
+    const initialBankModalContent =
+      document.querySelector(
+        '#bank-modal .modal-content'
+      );
+
+    if (initialBankModalContent) {
+      bankModalDefaultHTML =
+        initialBankModalContent.innerHTML;
+    }
+
+    updateCartUI();
+    updateSheepAppleCardPrice_();
+    const sheepApplePriceSwitchDelay = Date.UTC(2026, 11, 28, 16, 0, 1) - Date.now();
+    if (sheepApplePriceSwitchDelay > 0) {
+      setTimeout(updateSheepAppleCardPrice_, sheepApplePriceSwitchDelay);
+    }
+
+  </script>
+
+</body>
+</html>
+ +
+          details.groupDiscount.toLocaleString());
+      }
+
+      return notes.join('＋');
+    }
+
+    function updateCheckoutSummary() {
+      const subtotal = cart.reduce(function(sum, item) {
+        return sum + (item.price * item.qty);
+      }, 0);
+
+      const shippingFee = calculateShippingFee(subtotal);
+      const discount = calculateCourseDiscount();
+      const total = subtotal + shippingFee - discount;
+
+      const bankTotal = document.getElementById('bank-total');
+      if (bankTotal) bankTotal.innerText = total.toLocaleString();
+
+      const row = document.getElementById('bank-discount-row');
+      const line = document.getElementById('bank-discount-line');
+      const note = document.getElementById('bank-discount-note');
+
+      if (row && line && note) {
+        if (discount > 0) {
+          row.style.display = 'block';
+          line.textContent = '- NT$ ' + discount.toLocaleString();
+          note.textContent = getDiscountNote();
+        } else {
+          row.style.display = 'none';
+          line.textContent = '';
+          note.textContent = '';
+        }
+      }
+    }
+
+    function calculateShippingFee(subtotal) {
+      // 守歲小羊・蘋安為免運商品：單買或與其他商品合併訂購，整筆訂單皆免運。
+      const hasSheepAppleItem = cart.some(function(item) {
+        return !!(
+          item &&
+          item.name &&
+          item.name.includes('守歲小羊・蘋安')
+        );
+      });
+
+      if (hasSheepAppleItem) {
+        return 0;
+      }
+
+      const hasFreightItems = cart.some(function(item) {
+        return isFreightChargeItem(item);
+      });
+
+      // 實體團體課程不需寄送，不收運費。
+      // 線上基礎課程需要寄送材料包，但課程價格已含運，因此不再加收運費。
+      // 原創材料包／成品／配件等需實際寄送的品項：
+      // 商品小計滿 NT$1,800 免運；未滿 NT$1,800 收 NT$60。
+      if (!hasFreightItems) {
+        return 0;
+      }
+
+      return Number(subtotal) >= 1800 ? 0 : 60;
+    }
+
+    function getShippingDisplayText(shippingFee) {
+      if (!cartRequiresShipping()) {
+        return '免寄送';
+      }
+
+      const hasFreightItems = cart.some(function(item) {
+        return isFreightChargeItem(item);
+      });
+
+      if (!hasFreightItems) {
+        return '已含運';
+      }
+
+      return shippingFee > 0
+        ? 'NT$ ' + Number(shippingFee).toLocaleString()
+        : '免運';
+    }
+
+    function openBankModal() {
+
+      if (cart.length === 0) {
+
+        alert(
+          '購物車是空的！'
+        );
+
+        return;
+      }
+
+
+      const subtotal =
+        cart.reduce(
+          (sum, item) =>
+            sum + (item.price * item.qty),
+          0
+        );
+
+
+      const shippingFee =
+        calculateShippingFee(subtotal);
+
+
+      document.getElementById(
+        'bank-total'
+      ).innerText =
+        (
+          subtotal +
+          shippingFee -
+          calculateCourseDiscount()
+        );
+
+
+      updateShippingFieldVisibility();
+      updateCheckoutSummary();
+
+      closeCart();
+
+
+      const bankModalContent =
+        document.querySelector(
+          '#bank-modal .modal-content'
+        );
+
+      if (bankModalContent) {
+        bankModalContent.scrollTop = 0;
+      }
+
+      document.getElementById(
+        'bank-modal'
+      ).style.display =
+        'flex';
+
+      document.body.classList.add('modal-open');
+    }
+
+
+    function closeBankModal() {
+
+      const modalContent =
+        document.querySelector(
+          '#bank-modal .modal-content'
+        );
+
+      if (
+        modalContent &&
+        bankModalDefaultHTML
+      ) {
+        modalContent.innerHTML =
+          bankModalDefaultHTML;
+      }
+
+      document.getElementById(
+        'bank-modal'
+      ).style.display =
+        'none';
+
+      document.body.classList.remove('modal-open');
+
+      updateShippingFieldVisibility();
+
+      const totalEl =
+        document.getElementById(
+          'bank-total'
+        );
+
+      if (totalEl) {
+        const subtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        totalEl.innerText =
+          (
+            subtotal +
+            calculateShippingFee(subtotal) -
+            calculateCourseDiscount()
+          ).toLocaleString();
+      }
+    }
+
+
+    /* =========================================================
+       8. 建立訂單文字
+       ========================================================= */
+
+    function buildOrderText(
+      orderNo,
+      name,
+      email,
+      phone,
+      storeName,
+      subtotal,
+      shippingFee,
+      total,
+      discount
+    ) {
+
+      const itemList =
+        cart
+          .map(
+            item =>
+              `${item.name} x${item.qty}`
+          )
+          .join('\n');
+
+
+      return [
+        '【織造所｜訂單成立通知】',
+        `訂單編號：${orderNo}`,
+        '------------------------',
+        `訂購姓名：${name}`,
+        `Email：${email}`,
+        `聯絡電話：${phone}`,
+        ...(storeName ? [`7-11 收貨門市：${storeName}`] : []),
+        '------------------------',
+        '【訂購項目】',
+        itemList,
+        '------------------------',
+        `商品小計：NT$ ${subtotal.toLocaleString()}`,
+        `運費：${getShippingDisplayText(shippingFee)}`,
+        ...(discount > 0 ? [`優惠：- NT$ ${discount.toLocaleString()}（${getDiscountNote()}）`] : []),
+        `應付金額：NT$ ${total.toLocaleString()}`,
+        '------------------------',
+        '【匯款帳號資訊】',
+        '銀行代碼：807 (永豐銀行)',
+        '轉帳帳號：10101800006824',
+        '------------------------',
+        '完成轉帳後，請於官方 LINE 回覆：',
+        `① 訂單編號：${orderNo}`,
+        '② 匯款帳號末 5 碼',
+        '',
+        '謝謝您的訂購！'
+      ].join('\n');
+    }
+
+
+    /* =========================================================
+   9. 真正送出訂單到 Google Apps Script (已修正成功/失敗流程)
+   ========================================================= */
+
+function submitOrderToLine() {
+  /* ---------- 防止重複送單 ---------- */
+  if (isSubmittingOrder) {
+    return;
+  }
+
+  /* ---------- 檢查購物車 ---------- */
+  if (!cart.length) {
+    alert('購物車是空的！');
+    return;
+  }
+
+  /* ---------- 結帳前再次檢查團體課程場次截止日期 ---------- */
+  const expiredClassItem = cart.find(item =>
+    isGroupClassItem(item) && item.session && isSessionRegistrationClosed_(item.session)
+  );
+  if (expiredClassItem) {
+    alert(REGISTRATION_CLOSED_MESSAGE + '。請從購物車移除已截止場次後再送出訂單。');
+    return;
+  }
+
+  /* ---------- 線上基礎課程：結帳前再次驗證限購與觀看帳號 ---------- */
+  const onlineCourseItems = cart.filter(item => isOnlineCourseItem(item));
+  const onlineCourseQty = onlineCourseItems.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+  if (onlineCourseQty > 1) {
+    alert('線上基礎課程每筆訂單限購 1 份。請返回購物車調整數量。');
+    return;
+  }
+
+  if (onlineCourseItems.length > 0) {
+    const accessEmail = String(onlineCourseItems[0].driveEmail || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(accessEmail)) {
+      alert('線上基礎課程需填寫有效的 Email 地址才能開通影片觀看權限。請移除課程後重新選購並填寫 Email。');
+      return;
+    }
+  }
+
+  /* ---------- 取得表單資料 ---------- */
+  const name = document.getElementById('buyer-name').value.trim();
+  const email = document.getElementById('buyer-email').value.trim();
+  const phone = document.getElementById('buyer-phone').value.trim();
+  const storeName = document.getElementById('store-name').value.trim();
+
+  /* ---------- 基本驗證 ---------- */
+  if (!name) {
+    alert('請填寫訂購人姓名！');
+    document.getElementById('buyer-name').focus();
+    return;
+  }
+
+  if (!email) {
+    alert('請填寫 Email！');
+    document.getElementById('buyer-email').focus();
+    return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email)) {
+    alert('請確認 Email 格式是否正確！');
+    document.getElementById('buyer-email').focus();
+    return;
+  }
+
+  if (!phone) {
+    alert('請填寫聯絡電話！');
+    document.getElementById('buyer-phone').focus();
+    return;
+  }
+
+  if (cartRequiresShipping() && !storeName) {
+    alert('請填寫 7-11 收貨門市！');
+    document.getElementById('store-name').focus();
+    return;
+  }
+
+  /* ---------- 計算金額 ---------- */
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shippingFee = calculateShippingFee(subtotal);
+  const discount = calculateCourseDiscount();
+  const total = subtotal + shippingFee - discount;
+
+  /* ---------- 建立 itemsText ---------- */
+  const itemsText = cart.map(item => `${item.name} x${item.qty}`).join('\n');
+
+  /* ---------- 完整 orderData ---------- */
+  const orderData = {
+    name: name,
+    email: email,
+    phone: phone,
+    itemsText: itemsText,
+    subtotal: subtotal,
+    shipping: shippingFee,
+    discount: discount,
+    total: total,
+    store: storeName,
+    driveEmail: Array.from(
+      new Set(
+        cart
+          .map(function(item) {
+            return item.driveEmail || '';
+          })
+          .filter(function(value) {
+            return value.trim();
+          })
+      )
+    ).join(', ')
+  };
+
+  /* =====================================================
+     開始送單
+     ===================================================== */
+  isSubmittingOrder = true;
+
+  const submitButton = document.getElementById('submit-order-btn');
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.innerText = '訂單送出中，請稍候…';
+  }
+
+  /* ---------- 寫入隱藏表單 ---------- */
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = ORDER_API_URL;
+  form.target = 'order-submit-iframe';
+  form.style.display = 'none';
+
+  const hiddenInput = document.createElement('input');
+  hiddenInput.type = 'hidden';
+  hiddenInput.name = 'orderData';
+  hiddenInput.value = JSON.stringify(orderData);
+
+  form.appendChild(hiddenInput);
+  document.body.appendChild(form);
+
+  /* 送出 POST */
+  form.submit();
+
+  /* 逾時機制：90 秒仍未收到後端回覆才提示需人工確認。
+     不再把 iframe 的 onload 當成成功，避免訂單尚未真正寫入就誤判。 */
+  setTimeout(() => {
+    if (isSubmittingOrder) {
+      isSubmittingOrder = false;
+      const btn = document.getElementById('submit-order-btn');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = '成立訂單';
+      }
+      alert('目前尚未收到訂單系統的確認結果。\n\n請先不要重複送出或付款；如果 Google 試算表已出現訂單，代表訂單已成立，請再透過 LINE 聯絡我們確認。');
+    }
+  }, 90000);
+
+  /* 移除 DOM 中的臨時表單 */
+  setTimeout(() => {
+    if (form.parentNode) {
+      form.parentNode.removeChild(form);
+    }
+  }, 1000);
+}
+
+
+    /* =========================================================
+       10. 接收 Google Apps Script 回傳
+       ========================================================= */
+
+    window.addEventListener(
+      'message',
+      function(event) {
+
+        /*
+         * Google Apps Script Web App 可能經過多層 sandbox iframe，
+         * 因此 event.source / event.origin 不一定會等於外層 iframe。
+         * 這裡不再用來源條件把合法回傳擋掉，改以「訊息內容」驗證。
+         */
+        if (!isSubmittingOrder) {
+          return;
+        }
+
+        let data = event.data;
+
+        /* 回傳可能是物件，也可能是 JSON 字串。 */
+        if (typeof data === 'string') {
+          try {
+            data = JSON.parse(data);
+          } catch (e) {
+            return;
+          }
+        }
+
+        if (!data || typeof data !== 'object') {
+          return;
+        }
+
+        /*
+         * 相容兩種可能的 Apps Script 回傳格式：
+         * 1. { type: 'MAKE_IN_TOWN_ORDER_RESULT', payload: {...} }
+         * 2. 直接回傳 { ok: true, orderNo: '...' } / { success: true, ... }
+         */
+        const isTypedOrderResult =
+          data.type === 'MAKE_IN_TOWN_ORDER_RESULT';
+
+        const isDirectOrderResult =
+          !!(
+            data.orderNo ||
+            data.orderId ||
+            data.success === true ||
+            data.success === 'true' ||
+            data.ok === true ||
+            data.ok === 'true' ||
+            data.status === 'success'
+          );
+
+        if (!isTypedOrderResult && !isDirectOrderResult) {
+          return;
+        }
+
+        let result =
+          isTypedOrderResult
+            ? (data.payload !== undefined
+                ? data.payload
+                : (data.result !== undefined ? data.result : data))
+            : data;
+
+        if (typeof result === 'string') {
+          try {
+            result = JSON.parse(result);
+          } catch (e) {
+            /* result 不是 JSON 時保留原值，下面會安全判斷。 */
+          }
+        }
+
+        if (!result || typeof result !== 'object') {
+          return;
+        }
+
+        /* ---------- 正規化後端回傳 ---------- */
+        const orderNo =
+          result.orderNo || result.orderId || '';
+
+        const explicitSuccess =
+          (
+            result.ok === true ||
+            result.ok === 'true' ||
+            result.success === true ||
+            result.success === 'true' ||
+            result.status === 'success'
+          );
+
+        /*
+         * 重要：只要後端帶回訂單編號，就視為訂單成立。
+         * Email 是否寄送成功不應影響前端訂單成立狀態。
+         */
+        const orderSucceeded = explicitSuccess || !!orderNo;
+
+        if (!orderSucceeded) {
+          isSubmittingOrder = false;
+
+          const submitButton =
+            document.getElementById('submit-order-btn');
+
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.innerText = '成立訂單';
+          }
+
+          alert(
+            '訂單送出失敗。\n\n' +
+            (
+              result.message
+                ? result.message
+                : '請稍後再試。'
+            ) +
+            '\n\n購物車內容會保留，請不要重複付款。'
+          );
+
+          return;
+        }
+
+        /* ---------- 解除送出鎖定 ---------- */
+        isSubmittingOrder = false;
+
+        const submitButton =
+          document.getElementById('submit-order-btn');
+
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.innerText = '成立訂單';
+        }
+
+        /* =====================================================
+           後端成功（試算表已成立訂單）
+           ===================================================== */
+
+        const confirmedOrderNo = orderNo || '訂單已建立';
+
+        const orderDate =
+          (result && result.orderDate) ||
+          '';
+
+        const name =
+          document.getElementById('buyer-name').value.trim();
+
+        const email =
+          document.getElementById('buyer-email').value.trim();
+
+        const phone =
+          document.getElementById('buyer-phone').value.trim();
+
+        const storeName =
+          document.getElementById('store-name').value.trim();
+
+        const subtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        const shippingFee =
+          calculateShippingFee(subtotal);
+
+        const discount =
+          calculateCourseDiscount();
+
+        const total =
+          subtotal + shippingFee - discount;
+
+        const orderText =
+          buildOrderText(
+            confirmedOrderNo,
+            name,
+            email,
+            phone,
+            storeName,
+            subtotal,
+            shippingFee,
+            total,
+            discount
+          );
+
+        /* ---------- 嘗試複製訂單明細 ---------- */
+        if (
+          navigator.clipboard &&
+          navigator.clipboard.writeText
+        ) {
+          navigator.clipboard
+            .writeText(orderText)
+            .catch(() => {
+              /* 複製失敗不影響訂單 */
+            });
+        }
+
+        /* ---------- 清空購物車 ---------- */
+        cart = [];
+        updateCartUI();
+
+        /* ---------- 清除訂購資料 ---------- */
+        document.getElementById('buyer-name').value = '';
+        document.getElementById('buyer-email').value = '';
+        document.getElementById('buyer-phone').value = '';
+        document.getElementById('store-name').value = '';
+
+        /* ---------- 顯示訂單成功畫面 ---------- */
+        const modalContent =
+          document.querySelector('#bank-modal .modal-content');
+
+        if (modalContent) {
+          modalContent.innerHTML = `
+            <div style="text-align:center; padding:1.2rem 0 0.5rem;">
+              <h3 style="font-family:'Noto Serif TC', serif; color:var(--text-main); margin-bottom:1.2rem;">
+                訂單已成功送出
+              </h3>
+
+              <p style="font-size:0.95rem; color:var(--text-main); line-height:1.9; margin-bottom:0.8rem;">
+                ${result.emailSent === true
+                  ? '訂單確認信已送出！若 5 分鐘內未收到，請至「垃圾郵件」匣查看。'
+                  : '訂單已成立，但確認信目前未能成功送出。請先檢查垃圾郵件匣；若仍未收到，請透過 LINE 聯絡我們。'}
+                <br>請保存您的訂單編號：<strong>${escapeHtml_(confirmedOrderNo)}</strong>。
+              </p>
+              ${result.duplicatePurchase === true ? `
+                <p style="font-size:0.9rem; color:#9A5A32; line-height:1.9; margin-bottom:0.8rem;">
+                  提醒：這個線上課程觀看 Email 曾出現在既有訂單中。此次訂單仍已成立；若是重複購買或需要確認觀看權限，請先聯絡織造所。
+                </p>
+              ` : ''}
+
+              <p style="font-size:0.9rem; color:#827266; line-height:1.9; margin-bottom:1.4rem;">
+                完成付款後，請至官方 LINE 回覆訂單編號與匯款帳號末 5 碼，以便對帳。
+              </p>
+
+              <a href="${STORE_LINE_URL}" target="_blank" rel="noopener noreferrer" class="checkout-btn" style="display:inline-block; text-decoration:none;">
+                前往 LINE 官方帳號
+              </a>
+            </div>
+          `;
+        }
+
+        document.getElementById('bank-modal').style.display = 'flex';
+      }
+    );
+
+
+    /* =========================================================
+       訂單回傳資料安全處理
+       ========================================================= */
+
+    function escapeHtml_(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+
+    /* =========================================================
+       11. 更新購物車 UI
+       ========================================================= */
+
+    function updateCartUI() {
+
+      const cartCount =
+        document.getElementById(
+          'cart-count'
+        );
+
+      const cartItems =
+        document.getElementById(
+          'cart-items'
+        );
+
+      const cartTotal =
+        document.getElementById(
+          'cart-total'
+        );
+
+
+      cartCount.innerText =
+        cart.reduce(
+          (sum, item) =>
+            sum + item.qty,
+          0
+        );
+
+
+      cartItems.innerHTML = '';
+
+
+      let total = 0;
+
+
+      if (cart.length === 0) {
+
+        cartItems.innerHTML =
+          '<p style="color:#827266; opacity:0.7; text-align:center; padding:1rem 0;">購物車目前是空的</p>';
+
+      } else {
+
+        cart.forEach(
+          (item, index) => {
+
+            total +=
+              item.price * item.qty;
+
+
+            cartItems.innerHTML += `
+              <div
+                class="cart-item"
+                style="display:flex; justify-content:space-between; align-items:center; padding:0.8rem 0; border-bottom:1px dashed var(--border-color);"
+              >
+
+                <div
+                  style="flex:1; padding-right:0.8rem;"
+                >
+
+                  <div
+                    style="font-weight:600; font-size:0.92rem; color:var(--text-main);"
+                  >
+                    ${item.name}
+                  </div>
+
+                  <div
+                    style="font-size:0.85rem; color:var(--accent); margin-top:0.2rem;"
+                  >
+                    NT$ ${(
+                      item.price *
+                      item.qty
+                    ).toLocaleString()}
+                  </div>
+
+                </div>
+
+                <div
+                  style="display:flex; align-items:center; gap:6px;"
+                >
+
+                  <button
+                    onclick="changeQty(${index}, -1)"
+                    style="width:26px; height:26px; border-radius:4px; border:2px solid var(--border-color); background:#FAF7F2; cursor:pointer; font-weight:bold; color:var(--text-main);"
+                  >
+                    -
+                  </button>
+
+                  <span
+                    style="font-size:0.9rem; font-weight:600; min-width:20px; text-align:center;"
+                  >
+                    ${item.qty}
+                  </span>
+
+                  <button
+                    onclick="changeQty(${index}, 1)"
+                    style="width:26px; height:26px; border-radius:4px; border:2px solid var(--border-color); background:#FAF7F2; cursor:pointer; font-weight:bold; color:var(--text-main);"
+                  >
+                    +
+                  </button>
+
+                  <button
+                    onclick="removeFromCart(${index})"
+                    style="background:none; border:none; color:#827266; cursor:pointer; font-size:1.1rem; margin-left:6px; padding:0 4px;"
+                    title="刪除"
+                  >
+                    ✕
+                  </button>
+
+                </div>
+
+              </div>
+            `;
+          }
+        );
+      }
+
+
+      cartTotal.innerText =
+        total.toLocaleString();
+
+      const bankTotalEl =
+        document.getElementById(
+          'bank-total'
+        );
+
+      if (bankTotalEl) {
+        const bankSubtotal =
+          cart.reduce(
+            (sum, item) =>
+              sum + (item.price * item.qty),
+            0
+          );
+
+        bankTotalEl.innerText =
+          (
+            bankSubtotal +
+            calculateShippingFee(bankSubtotal) -
+            calculateCourseDiscount()
+          ).toLocaleString();
+      }
+
+      updateShippingFieldVisibility();
+      updateCheckoutSummary();
+
+      localStorage.setItem(
+        'kit_cart',
+        JSON.stringify(cart)
+      );
+    }
+
+
+    /* =========================================================
+       12. 購物車數量
+       ========================================================= */
+
+    function changeQty(index, delta) {
+
+      if (cart[index]) {
+
+        if (
+          delta > 0 &&
+          isOnlineCourseItem(cart[index]) &&
+          cart[index].qty >= 1
+        ) {
+          alert('線上基礎課程每筆訂單限購 1 份。');
+          return;
+        }
+
+        if (
+          delta > 0 &&
+          isGroupClassItem(cart[index]) &&
+          cart[index].qty >= 3
+        ) {
+          alert('此場次每次最多購買 3 人；人數大於 3 人請聯絡我們。');
+          return;
+        }
+
+        cart[index].qty += delta;
+
+        if (cart[index].qty <= 0) {
+          cart.splice(index, 1);
+        }
+
+        updateCartUI();
+        updateShippingFieldVisibility();
+      }
+    }
+
+
+    function removeFromCart(index) {
+
+      if (cart[index]) {
+
+        cart.splice(index, 1);
+
+        updateCartUI();
+        updateShippingFieldVisibility();
+      }
+    }
+
+
+    /* =========================================================
+       13. 初始化
+       ========================================================= */
+
+    const initialBankModalContent =
+      document.querySelector(
+        '#bank-modal .modal-content'
+      );
+
+    if (initialBankModalContent) {
+      bankModalDefaultHTML =
+        initialBankModalContent.innerHTML;
+    }
+
+    updateCartUI();
+    updateSheepAppleCardPrice_();
+    const sheepApplePriceSwitchDelay = Date.UTC(2026, 11, 28, 16, 0, 1) - Date.now();
+    if (sheepApplePriceSwitchDelay > 0) {
+      setTimeout(updateSheepAppleCardPrice_, sheepApplePriceSwitchDelay);
+    }
+
+  </script>
+
+</body>
+</html>
+ +
+          details.groupDiscount.toLocaleString());
+      }
 
       return notes.join('＋');
     }
