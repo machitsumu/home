@@ -1237,6 +1237,23 @@
         </div>
       </div>
 
+      <!-- 守歲小羊・蘋安團織課程 -->
+      <div class="card" data-craft="crochet" data-type="offline">
+        <div>
+          <div class="card-tags">
+            <span class="tag tag-main">鉤織課程</span>
+            <span class="tag tag-sub">實體課程</span>
+          </div>
+          <h3>守歲小羊・蘋安｜羊年限定團織課程</h3>
+          <p>在 2027 羊年到來前，留一個週末下午給自己，親手把「平平安安、守歲迎新」的祝福鉤進日常裡 🐑🍎</p>
+        </div>
+        <div>
+          <div class="price">NT$ 1,580</div>
+          <p class="course-note">每次最多購買 3 人<br>每場上限 6 人<br>人數大於 3 人請聯絡我們</p>
+          <button class="btn-full" onclick="openDetail('sheepAppleClass')">詳細內容及報名</button>
+        </div>
+      </div>
+
       <!-- 課程 2 -->
       <div class="card" data-craft="crochet" data-type="offline">
         <div>
@@ -1802,6 +1819,61 @@
             <li>為確保上課品質，恕無法攜伴參加</li>
             <li>課堂禁止全程錄影，可針對特定部分提供示範影片</li>
             <li>報名成功即開始準備材料，不得因個人因素取消預約，可選擇轉讓他人 / 轉為線上課程 / 延期上課</li>
+            <li>報名額滿即不再招生，如人數不足須取消課程，將於上課前 5 天通知並全額退費</li>
+            <li>織造所保有修改內容之權利</li>
+          </ul>
+        `
+      },
+
+      'sheepAppleClass': {
+        title: '守歲小羊・蘋安｜羊年限定鉤織團織課程',
+        price: 1580,
+        tag: '鉤織課程',
+        sessions: [
+          "2027.01.30（六）13:00 - 17:00 台北｜捷運東門站周邊咖啡店或小樹屋（上課前 3 天通知）"
+        ],
+        body: `
+          <img
+            src="守歲小羊蘋安.jpeg"
+            alt="守歲小羊・蘋安鉤織團織課程"
+            style="width:100%; height:auto; border-radius:10px; margin:0.5rem 0 1.2rem; object-fit:cover;"
+          >
+
+          <p style="margin-bottom:1rem;">
+            在 2027 羊年到來前，留一個週末下午給自己，親手把「平平安安、守歲迎新」的祝福鉤進日常裡 🐑🍎
+          </p>
+
+          <p style="margin-top:1.2rem; margin-bottom:0.3rem;">
+            <strong>【課程內容】守歲小羊・蘋安 團織課程</strong>
+          </p>
+          <p>
+            這隻高約 10 cm 的迷你小羊，採用<strong>一體成形的結構</strong>，不用一直煩惱縫合對齊，也能跟著老師一步步把草綠領巾與可愛的紅蘋果斜背包一起完成。課後不只把親手織好的小羊帶回家，也一起把這份暖意傳遞給更多需要幫助的孩子。
+          </p>
+
+          <p style="margin-top:1.2rem; margin-bottom:0.3rem;">
+            <strong>【織造所的課程保障】</strong>
+          </p>
+          <ul style="line-height:1.8; margin-top:0; margin-bottom:0.8rem;">
+            <li><strong>精緻小班制：</strong>每場上限 6 人，確保能照顧到每位學員的學習狀況</li>
+            <li><strong>高品質材料：</strong>報名皆含材料包，讓你的作品不只是練習，更是能陪伴長久的日常好物</li>
+            <li><strong>終身課後支援：</strong>加入織造所官方 Line，回家練習卡關時，隨時請老師解答</li>
+          </ul>
+
+          <p style="margin-top:1.2rem; margin-bottom:0.3rem;">
+            <strong>【報名優惠】</strong>
+          </p>
+          <ul style="line-height:1.8; margin-top:0; margin-bottom:0.8rem;">
+            <li>同一場次、同一課程報名 2 人以上，每位學員折 NT$100。</li>
+          </ul>
+
+          <p style="margin-top:1.2rem; margin-bottom:0.3rem;">
+            <strong>【報名須知】</strong>
+          </p>
+          <ul style="line-height:1.8; margin-top:0; margin-bottom:0.8rem;">
+            <li>表單填寫完畢不代表報名成功，匯款完成後務必通知我們以完成報名</li>
+            <li>為確保上課品質，恕無法攜伴參加</li>
+            <li>課堂禁止全程錄影</li>
+            <li>報名成功即開始準備材料，不得因個人因素取消預約，可選擇轉讓他人 / 領取材料包</li>
             <li>報名額滿即不再招生，如人數不足須取消課程，將於上課前 5 天通知並全額退費</li>
             <li>織造所保有修改內容之權利</li>
           </ul>
@@ -4543,7 +4615,8 @@
       return !!(item && (
         item.name.includes('基礎鉤織團體課程 (1)') ||
         item.name.includes('基礎鉤織團體課程 (2)') ||
-        item.name.includes('Macramé 網格手提包')
+        item.name.includes('Macramé 網格手提包') ||
+        item.name.includes('守歲小羊・蘋安｜羊年限定鉤織團織課程')
       ));
     }
 
@@ -4563,7 +4636,8 @@
         (
           item.name.includes('基礎鉤織團體課程 (1)') ||
           item.name.includes('基礎鉤織團體課程 (2)') ||
-          item.name.includes('Macramé 網格手提包')
+          item.name.includes('Macramé 網格手提包') ||
+          item.name.includes('守歲小羊・蘋安｜羊年限定鉤織團織課程')
         )
       );
     }
@@ -4656,6 +4730,10 @@
         return item.name.includes('Macramé 網格手提包');
       });
 
+      const sheepAppleClassItems = groupItems.filter(function(item) {
+        return item.name.includes('守歲小羊・蘋安｜羊年限定鉤織團織課程');
+      });
+
       const class1Qty = class1Items.reduce(function(sum, item) {
         return sum + Number(item.qty || 0);
       }, 0);
@@ -4695,7 +4773,8 @@
       const class1GroupDiscount = getExtraGroupDiscount(class1Items, comboQty);
       const class2GroupDiscount = getExtraGroupDiscount(class2Items, comboQty);
       const macrameGroupDiscount = getExtraGroupDiscount(macrameItems, 0);
-      const groupDiscount = class1GroupDiscount + class2GroupDiscount + macrameGroupDiscount;
+      const sheepAppleClassGroupDiscount = getExtraGroupDiscount(sheepAppleClassItems, 0);
+      const groupDiscount = class1GroupDiscount + class2GroupDiscount + macrameGroupDiscount + sheepAppleClassGroupDiscount;
       const totalDiscount = comboDiscount + groupDiscount;
 
       return {
@@ -4705,6 +4784,7 @@
         groupDiscount: groupDiscount,
         comboDiscount: comboDiscount,
         macrameGroupDiscount: macrameGroupDiscount,
+        sheepAppleClassGroupDiscount: sheepAppleClassGroupDiscount,
         totalDiscount: totalDiscount
       };
     }
