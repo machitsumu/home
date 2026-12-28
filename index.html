@@ -4407,20 +4407,28 @@
       /* =====================================================
          守歲小羊・蘋安 購買明細
          ===================================================== */
-      if (title.includes('守歲小羊・蘋安')) {
-        const selectedOptions = document.querySelectorAll('input[name="sheep-apple-option"]:checked');
-        const kitSelected = Array.from(selectedOptions).some(option => option.value === '材料包');
-        if (!kitSelected) {
-          alert('請至少選擇材料包；鉤針為選購加購項目。');
-          return;
-        }
-        finalPrice = 0;
-        selectedOptions.forEach(option => {
-          const optionPrice = Number(option.dataset.price || 0);
-          detailsText.push(`${option.value} ${optionPrice.toLocaleString()}`);
-          finalPrice += optionPrice;
-        });
-      }
+     
+if (
+  title.includes('守歲小羊・蘋安') &&
+  !title.includes('守歲小羊・蘋安｜羊年限定鉤織團織課程')
+) {
+  const selectedOptions = document.querySelectorAll('input[name="sheep-apple-option"]:checked');
+  const kitSelected = Array.from(selectedOptions).some(option => option.value === '材料包');
+
+  if (!kitSelected) {
+    alert('請至少選擇材料包；鉤針為選購加購項目。');
+    return;
+  }
+
+  finalPrice = 0;
+
+  selectedOptions.forEach(option => {
+    const optionPrice = Number(option.dataset.price || 0);
+    detailsText.push(`${option.value} ${optionPrice.toLocaleString()}`);
+    finalPrice += optionPrice;
+  });
+}
+
 
       /* =====================================================
          共用：場次
