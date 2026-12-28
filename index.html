@@ -5737,33 +5737,31 @@ function submitOrderToLine() {
     }
 
     function calculateShippingFee(subtotal) {
-      // 守歲小羊・蘋安為免運商品：單買或與其他商品合併訂購，整筆訂單皆免運。
-      const hasSheepAppleItem = cart.some(function(item) {
-        return !!(
-          item &&
-          item.name &&
-          item.name.includes('守歲小羊・蘋安')
-        );
-      });
+  // 守歲小羊・蘋安材料包是免運商品。
+  // 只要有材料包，整筆訂單免運。
+  const hasSheepAppleKit = cart.some(function(item) {
+    return !!(
+      item &&
+      item.name &&
+      item.name.includes('守歲小羊・蘋安') &&
+      !item.name.includes('守歲小羊・蘋安｜羊年限定鉤織團織課程')
+    );
+  });
 
-      if (hasSheepAppleItem) {
-        return 0;
-      }
+  if (hasSheepAppleKit) {
+    return 0;
+  }
 
-      const hasFreightItems = cart.some(function(item) {
-        return isFreightChargeItem(item);
-      });
+  const hasFreightItems = cart.some(function(item) {
+    return isFreightChargeItem(item);
+  });
 
-      // 實體團體課程不需寄送，不收運費。
-      // 線上基礎課程需要寄送材料包，但課程價格已含運，因此不再加收運費。
-      // 原創材料包／成品／配件等需實際寄送的品項：
-      // 商品小計滿 NT$1,800 免運；未滿 NT$1,800 收 NT$60。
-      if (!hasFreightItems) {
-        return 0;
-      }
+  if (!hasFreightItems) {
+    return 0;
+  }
 
-      return Number(subtotal) >= 1800 ? 0 : 60;
-    }
+  return Number(subtotal) >= 1800 ? 0 : 60;
+}
 
     function getShippingDisplayText(shippingFee) {
       if (!cartRequiresShipping()) {
