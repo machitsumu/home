@@ -4710,7 +4710,11 @@
       }
 
       if (details.groupDiscount > 0) {
-        notes.push('符合團報優惠折 NT
+        notes.push('符合團報優惠折 NT$' +
+          details.groupDiscount.toLocaleString());
+      }
+
+      return notes.join('＋');
     }
 
     function updateCheckoutSummary() {
